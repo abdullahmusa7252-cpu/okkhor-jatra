@@ -1,0 +1,452 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}</style>
+<title>অক্ষরযাত্রা: বাংলা টাইপিং</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap">
+<style>
+/* layout: a school khata: masthead with tabs, ruled contents list, plain practice sheet */
+:root{--bg:#fbfcfd;--ink:#1a2238;--mute:#5d667c;--rule:#d5deea;--strong:#1a2238;--red:#c22f2f;--blue:#2447a8;--wash:#eef2f8;--ok:#1d7a46;--mark:#ffe58a;
+--disp:'Noto Serif Bengali',serif;--body:'Hind Siliguri','Noto Sans Bengali',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121620;--ink:#e4e8f2;--mute:#98a1b8;--rule:#2b3346;--strong:#aab3ca;--red:#ff7a6e;--blue:#8fabff;--wash:#1b2130;--ok:#62c98e;--mark:#5c4d10;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121620;--ink:#e4e8f2;--mute:#98a1b8;--rule:#2b3346;--strong:#aab3ca;--red:#ff7a6e;--blue:#8fabff;--wash:#1b2130;--ok:#62c98e;--mark:#5c4d10;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
+.wrap{max-width:860px;margin:auto;padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.35;text-wrap:balance}
+h1{font-size:1.9rem;font-weight:800}
+h2{font-size:1.25rem}
+button,select{font:inherit;color:inherit;cursor:pointer;background:var(--bg);border:1px solid var(--strong);border-radius:3px;padding:4px 14px}
+button:hover:not(:disabled){background:var(--wash)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.go,button.go:hover{background:var(--ink);color:var(--bg)}
+button.link{border:0;padding:0;background:none;text-decoration:underline;color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.mute{color:var(--mute);margin:0}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;border-block:1px solid var(--strong);margin-top:10px;padding-block:2px}
+nav button{border:0;border-radius:0;padding:6px 0;border-bottom:3px solid transparent;font-weight:600}
+nav button[aria-current="page"]{border-bottom-color:var(--red)}
+nav #snd{margin-left:auto;font-weight:400;color:var(--mute)}
+.panel{margin-top:22px}
+.tally{display:flex;flex-wrap:wrap;gap:2px 22px;margin:18px 0 0;color:var(--mute)}
+.tally b{color:var(--ink)}
+.bar{height:3px;background:var(--rule)}
+.bar i{display:block;height:100%;background:var(--red)}
+.unit{margin-top:30px}
+.unit>h2{border-bottom:2px solid var(--strong);padding-bottom:4px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));column-gap:28px}
+.lesson{display:grid;grid-template-columns:2.2em 1fr auto;gap:0 10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:8px 2px}
+.lesson .no{font:800 1.3rem var(--disp);color:var(--red)}
+.lesson small{display:block;color:var(--mute);font-family:var(--disp)}
+.lesson .st{font-size:.85rem;letter-spacing:1px}
+.lesson.next{background:var(--wash)}
+.lesson:disabled{opacity:.45;cursor:default}
+.target{text-align:center;font:600 3.2rem/1.7 var(--disp);min-height:1.7em;overflow-wrap:anywhere;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.typed{text-align:center;font:600 1.6rem/1.7 var(--disp);color:var(--ok);min-height:1.7em}
+.tiles{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.tile{min-width:32px;text-align:center;border-bottom:2px solid var(--rule);padding:0 6px}
+.tile.ok{border-color:var(--ok);color:var(--ok)}
+.tile.now{background:var(--mark);border-color:var(--ink)}
+.hint{text-align:center;min-height:1.6em;margin:8px 0 0}
+.shake{animation:sh .2s;color:var(--red)}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#passage{font:600 1.35rem/2.3 var(--disp);border-left:2px solid var(--red);padding:2px 0 2px 16px;max-height:11.5em;overflow:auto;margin:14px 0;position:relative}
+#passage .cur{background:var(--mark)}
+#passage .good{color:var(--ok)}
+#passage .bad{color:var(--red);text-decoration:underline wavy}
+textarea{display:block;width:100%;min-height:8em;resize:vertical;color:var(--ink);border:1px solid var(--strong);border-radius:3px;padding:0 12px;font:1.25rem/2.2 var(--disp);background:var(--bg) repeating-linear-gradient(transparent 0 calc(2.2em - 1px),var(--rule) calc(2.2em - 1px) 2.2em);background-attachment:local}
+#own textarea{min-height:5em;margin-bottom:8px}
+.kb{margin-top:16px;display:flex;flex-direction:column;gap:4px;user-select:none}
+.kr{display:flex;gap:4px;justify-content:center}
+.k{flex:1 1 0;min-width:0;max-width:62px;height:54px;padding:0;border-color:var(--rule);position:relative;touch-action:manipulation}
+.k .m{font:600 1.2rem var(--disp);display:block;line-height:1.2;padding-top:10px}
+.k .s,.k .e{position:absolute;top:0;font-size:.68rem;color:var(--mute)}
+.k .s{right:3px}.k .e{left:3px}
+.k.new{background:var(--wash);border-color:var(--strong)}
+.k.hl,.k.hl:hover{background:var(--mark)!important;border-color:var(--ink)}
+.k.wide{max-width:100px;flex-grow:1.6;font-size:.85rem}
+.k.space{max-width:320px;flex-grow:6;height:40px}
+.big{font:800 2.4rem var(--disp);text-align:center}
+#rain{position:relative;height:300px;overflow:hidden;border:1px solid var(--strong);margin-top:10px;background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}
+.drop{position:absolute;transform:translateX(-50%);font:800 1.9rem var(--disp)}
+@media (max-width:520px){.k{height:46px}.k .m{font-size:1rem}.kr{gap:2px}.k .s,.k .e{font-size:.55rem}.k .s,.k .e{top:-2px}.k .s{right:1px}.k .e{left:1px}.target{font-size:2.4rem}nav #snd{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+
+<div class="wrap">
+  <header><h1>অক্ষরযাত্রা</h1><p class="mute">বিজয় কিবোর্ডে বাংলা টাইপিং অনুশীলন খাতা</p></header>
+  <nav><button id="t-home">লেসন</button><button id="t-para">অনুচ্ছেদ</button><button id="t-rain">অক্ষর বৃষ্টি</button><button id="snd"></button></nav>
+  <main id="app"></main>
+</div>
+
+<script>
+// Physical key -> [normal, Shift], Bijoy layout (Unicode output)
+const L={Digit1:['১','!'],Digit2:['২','@'],Digit3:['৩','#'],Digit4:['৪','৳'],Digit5:['৫','%'],Digit6:['৬','^'],Digit7:['৭','ঁ'],Digit8:['৮','*'],Digit9:['৯','('],Digit0:['০',')'],
+KeyQ:['ঙ','ং'],KeyW:['য','\u09DF'],KeyE:['ড','ঢ'],KeyR:['প','ফ'],KeyT:['ট','ঠ'],KeyY:['চ','ছ'],KeyU:['জ','ঝ'],KeyI:['হ','ঞ'],KeyO:['গ','ঘ'],KeyP:['\u09DC','\u09DD'],Backslash:['ৎ','ঃ'],
+KeyA:['ৃ','র্'],KeyS:['ু','ূ'],KeyD:['ি','ী'],KeyF:['া','অ'],KeyG:['্','।'],KeyH:['ব','ভ'],KeyJ:['ক','খ'],KeyK:['ত','থ'],KeyL:['দ','ধ'],
+KeyZ:['্র','্য'],KeyX:['ও','ৗ'],KeyC:['ে','ৈ'],KeyV:['র','ল'],KeyB:['ন','ণ'],KeyN:['স','ষ'],KeyM:['ম','শ'],Comma:[',','<'],Period:['.','>'],Slash:['/','?']};
+const ROWS=[['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'],
+['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','Backslash'],
+['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL'],
+['Shift','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM'],['Comma','Period','Space','Slash']];
+const FINGER={'বাম কনিষ্ঠা':'1QAZ','বাম অনামিকা':'2WSX','বাম মধ্যমা':'3EDC','বাম তর্জনী':'45RTFGVB','ডান তর্জনী':'67YUHJNM','ডান মধ্যমা':'8IK,','ডান অনামিকা':'9OL.','ডান কনিষ্ঠা':'0P/\\'};
+const REV={' ':['Space',0]};
+for(const c in L)L[c].forEach((ch,i)=>REV[ch]=[c,i]);
+const NAME=c=>({Comma:',',Period:'.',Slash:'/',Backslash:'\\'}[c]||c.replace(/Key|Digit/,''));
+// keep nukta letters as single code points even if the source text decomposed them
+const fix=s=>s.replace(/\u09AF\u09BC/g,'\u09DF').replace(/\u09A1\u09BC/g,'\u09DC').replace(/\u09A2\u09BC/g,'\u09DD').replace(/\u09C7\u09BE/g,'ো').replace(/\u09C7\u09D7/g,'ৌ');
+
+// Turns Unicode text into the order Bijoy expects keys to be pressed
+const isCons=c=>!!c&&/[\u0995-\u09B9\u09CE\u09DC\u09DD\u09DF]/.test(c);
+const KARS='ািীুূৃেৈোৌ';
+const PRE={'ি':'ি','ে':'ে','ৈ':'ৈ','ো':'ে','ৌ':'ে'},POST={'া':'া','ী':'ী','ু':'ু','ূ':'ূ','ৃ':'ৃ','ো':'া','ৌ':'ৗ'};
+const IND={'আ':'া','ই':'ি','ঈ':'ী','উ':'ু','ঊ':'ূ','ঋ':'ৃ','এ':'ে','ঐ':'ৈ','ঔ':'ৗ'};
+function keys(text){
+  const s=fix(text),out=[];
+  const add=ch=>{const r=REV[ch];out.push({ch,c:r[0],sh:r[1]})};
+  if(REV[s]){add(s);out[0].end=s.length;return out}
+  let i=0;
+  while(i<s.length){
+    const reph=s.startsWith('র্',i)&&isCons(s[i+2]);if(reph)i+=2;
+    if(isCons(s[i])){
+      const first=s[i++],joined=[];
+      while(s[i]==='্'&&isCons(s[i+1])){joined.push(s[i+1]);i+=2}
+      const k=s[i]&&KARS.includes(s[i])?s[i++]:'';
+      if(PRE[k])add(PRE[k]);
+      add(first);
+      for(const x of joined){if(x==='র')add('্র');else if(x==='য')add('্য');else{add('্');add(x)}}
+      if(reph)add('র্');
+      if(POST[k])add(POST[k]);
+    }else{
+      const c=s[i++];
+      if(IND[c]){add('্');add(IND[c])}
+      else if(c==='ো'||c==='ৌ'){add(PRE[c]);add(POST[c])}
+      else add(c);
+    }
+    out.at(-1).end=i;
+  }
+  return out;
+}
+const UNITS={0:'ধাপ ১: হোম সারি দিয়ে শুরু',4:'ধাপ ২: নতুন বর্ণ আর কার-চিহ্ন',9:'ধাপ ৩: যুক্তাক্ষর ও Shift',15:'ধাপ ৪: পূর্ণ দক্ষতা'};
+const LESSONS=[
+['প্রথম পা','া ক ত','কাক তাক কাকা তাকা কাতা'],
+['বাবা-দাদা','ব দ','বাবা দাদা বাদ দাবা বক তবক'],
+['ই-কার, উ-কার','ি ু','কবি দিদি বুবু বাতি কিতাব কবিতা দাদু'],
+['রাত-দিন','র ন','রাত দিন কান নানা রানি দরকার কারবার'],
+['এ-কার, ও-কার','ে ো','বোন রোদ দোকান নেতা কেন তেরো কোনো'],
+['মা ও সোনা','ম স','মামা মাস মোম সোনা বাসা নরম সেরা'],
+['গানের পাতা','প গ','পাতা গান গরম গোপন বাগান সাগর পুকুর'],
+['টাকার হিসাব','জ চ ট','জাম চাচা টাকা চোর চামচ রুটি চিনি টমেটো'],
+['লাল থালা','ল থ','লাল থালা কলম থাকা লোক চাল বল'],
+['যুক্তাক্ষরের চাবি','্ ্র','রক্ত গল্প বস্তা জন্ম পদ্ম গ্রাম প্রেম ক্লাস'],
+['হাসির সময়','হ য \u09DF ্য','হাত হাসি যদি সময় বিয়ে হলুদ হয় ব্যাগ'],
+['শহর ও মানুষ','শ ষ ণ র্','শহর শেষ দেশ মানুষ কারণ বর্ণ বিষ কর্ম'],
+['খবরের ভাত','খ ধ ভ','খবর ধান ভাত ভালো দুধ সুখ ভাষা'],
+['ফুল ও মাছ','ফ ছ ঠ','ফল ফুল মাছ ছাতা ছবি পাঠ সফল'],
+['ঢাকার ঘর','ঘ ঝ ড ঢ','ঘর ঘাস ঝাল ডাব ডিম ঢাকা ঢোল মাঝি'],
+['দীর্ঘ স্বর','ী ূ','নদী দীপ নীল দূর ভূমি জীবন পূজা'],
+['নৌকা তৈরি','ৈ ৌ','তৈরি নৌকা বৈশাখ মৌমাছি সৌরভ কৈ'],
+['বড় গাড়ি','\u09DC \u09DD ঙ ঞ','বড় পড়া গাড়ি গাঢ় রঙ ব্যাঙ মিঞা'],
+['চাঁদের বাংলা','ং ঃ ঁ ৎ ।','বাংলা দুঃখ চাঁদ হঠাৎ রং পাঁচ শেষ।'],
+['স্বরবর্ণ ১','অ আ ই ঈ উ এ','অনেক আমি আকাশ ইলিশ ঈদ উট এক আম'],
+['স্বরবর্ণ ২','ঊ ঋ ঐ ও ঔ','ওজন ঋণ ঐক্য ঔষধ ঊষা ওরা'],
+['সংখ্যার খেলা','১ ২ ৩ ৪ ৫ ৬ ৭ ৮ ৯ ০','১২ ৩৪ ৫৬ ৭৮ ৯০ ১৯৭১ ২০২৬'],
+['শেষ চ্যালেঞ্জ','','আমি বাংলায় লিখতে পারি।|বাংলা আমার প্রাণের ভাষা।|আজ আকাশ খুব নীল।|আমরা রোজ অনুশীলন করি।']
+].map(([name,k,w],i,a)=>({name,keys:k?fix(k).split(' '):[],words:fix(w).split(i===a.length-1?'|':' ')}));
+
+const $=s=>document.querySelector(s),app=$('#app');
+let save={xp:0,stars:{},best:0,wpm:0,open:false,sound:true,days:[]};
+try{Object.assign(save,JSON.parse(localStorage.getItem('okkhor')||'{}'))}catch(e){}
+const persist=()=>{try{localStorage.setItem('okkhor',JSON.stringify(save))}catch(e){}};
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const show=c=>/[\u0981-\u0983\u09BE-\u09CD\u09D7]/.test(c)?'◌'+c:c===' '?'␣':c;
+const pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+let ac;
+function beep(f,d=.06){if(!save.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+let run=null,game=null,para=null,mods={shift:false};
+function tab(n){stopGame();run=null;para=null;['home','para','rain'].forEach(x=>$('#t-'+x).setAttribute('aria-current',x===n?'page':'false'))}
+
+function keyboard(newKeys=[]){
+  const fresh=new Set(newKeys.flatMap(c=>keys(c).map(k=>k.c)));
+  return '<div class="kb">'+ROWS.map(r=>'<div class="kr">'+r.map(c=>{
+    if(c==='Shift')return '<button class="k wide" data-k="Shift">Shift</button>';
+    if(c==='Space')return '<button class="k space" data-k="Space" aria-label="স্পেস">স্পেস</button>';
+    const v=L[c];
+    return `<button class="k${fresh.has(c)?' new':''}" data-k="${c}"><span class="e">${NAME(c)}</span><span class="s">${show(v[1])}</span><span class="m">${show(v[0])}</span></button>`
+  }).join('')+'</div>').join('')+'</div>';
+}
+function highlight(k){
+  document.querySelectorAll('.k.hl').forEach(e=>e.classList.remove('hl'));
+  if(!k)return '';
+  const q=n=>document.querySelector(`[data-k="${n}"]`);
+  q(k.c)?.classList.add('hl');
+  if(k.sh)q('Shift')?.classList.add('hl');
+  if(k.c==='Space')return 'বুড়ো আঙুলে স্পেস চাপো';
+  const key=NAME(k.c),finger=Object.keys(FINGER).find(f=>FINGER[f].includes(key));
+  return `<b>${show(k.ch)}</b> = ${k.sh?'Shift + ':''}${key} · ${finger}`;
+}
+
+function home(){
+  tab('home');
+  const passed=i=>save.stars[i]>0, nextI=LESSONS.findIndex((_,i)=>!passed(i));
+  const count=LESSONS.filter((_,i)=>passed(i)).length;
+  app.innerHTML=`<p class="tally"><span>শেষ করেছ <b>${bn(count)}/${bn(LESSONS.length)}</b> লেসন</span><span>পয়েন্ট <b>${bn(save.xp)}</b></span><span>সেরা গতি <b>${bn(save.wpm)}</b> WPM</span><span>অনুশীলনের দিন <b>${bn(save.days.length)}</b></span></p>
+  <div class="bar"><i style="width:${count/LESSONS.length*100}%"></i></div>
+  ${LESSONS.map((l,i)=>{
+    const lock=!(save.open||i===0||passed(i)||passed(i-1));
+    return (UNITS[i]?`${i?'</div></section>':''}<section class="unit"><h2>${UNITS[i]}</h2><div class="list">`:'')+
+    `<button class="lesson ${i===nextI?'next':''}" data-l="${i}" ${lock?'disabled':''}><span class="no">${bn(i+1)}</span><span><b>${l.name}</b><small>${l.keys.length>6?show(l.keys[0])+' থেকে '+show(l.keys.at(-1)):l.keys.map(show).join('  ')||'পুরো বাক্য'}</small></span><span class="st">${lock?'বন্ধ':'★'.repeat(save.stars[i]||0)+'☆'.repeat(3-(save.stars[i]||0))}</span></button>`
+  }).join('')}</div></section>
+  <p class="row panel"><button class="link" id="open">${save.open?'লেসন আবার বন্ধ রাখো':'সব লেসন খুলে দেখো'}</button><button class="link" id="reset">অগ্রগতি মুছে ফেলো</button></p>`;
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l));
+  $('#open').onclick=()=>{save.open=!save.open;persist();home()};
+  $('#reset').onclick=e=>{if(e.target.dataset.sure){save={xp:0,stars:{},best:0,wpm:0,open:false,sound:save.sound,days:[]};persist();home()}else{e.target.dataset.sure=1;e.target.textContent='নিশ্চিত? আবার চাপো'}};
+}
+
+const known=i=>LESSONS.slice(0,i+1).flatMap(l=>l.keys);
+function start(i){
+  const l=LESSONS[i],ks=known(i);
+  const cons=ks.filter(c=>/[\u0995-\u09B9\u09DC-\u09DF]/.test(c));
+  const isSign=c=>/^[\u09BE-\u09CC]$/.test(c);
+  const dress=c=>isSign(c)||/^[ংঃঁ]$/.test(c)?pick(cons)+c:c==='্'?pick(['ক্ত','স্ত','ন্দ','ল্প']):c==='্র'||c==='্য'?pick(cons.filter(x=>'কগপবদ'.includes(x)))+c:c==='র্'?c+pick(cons.filter(x=>'কতবমণ'.includes(x))):c;
+  // letter drill: each new key alone (vowel signs ride on a known consonant)
+  let drill=shuffle(l.keys.flatMap(c=>[c,c,c]).map(dress)).slice(0,18);
+  const stages=[];
+  if(l.keys.length){stages.push(['চেনো',l.keys.map(dress)],['অনুশীলন',drill])}
+  stages.push(['শব্দ',l.keys.length?shuffle(l.words):l.words]);
+  tab('home');
+  run={i,stages,s:0,n:0,p:0,hit:0,miss:0,combo:0,maxCombo:0,t0:0,spaces:0};
+  app.innerHTML=`<section class="panel"><div class="row between"><h2>লেসন ${bn(i+1)}: ${l.name}</h2><span id="meta" class="mute"></span></div>
+  <div class="bar" style="margin:8px 0"><i id="prog"></i></div>
+  <p class="mute" style="text-align:center">বিজয় নিয়ম: ি ে ৈ চাপবে বর্ণের <b>আগে</b> · ো = ে + বর্ণ + া · স্বরবর্ণ = ্ (G) + কার · রেফ বর্ণের <b>পরে</b></p><div class="target" id="target"></div><div class="tiles" id="tiles"></div><div class="typed" id="typed"></div><p class="hint" id="hint"></p></section>${keyboard(l.keys)}`;
+  bindKeys();render();scrollTo(0,0);
+}
+const cur=()=>run.stages[run.s][1][run.n];
+function render(){
+  const [name,items]=run.stages[run.s],w=cur(),ks=keys(w);
+  $('#target').textContent=[...w].length===1?show(w):w;
+  $('#tiles').innerHTML=ks.map((k,j)=>`<span class="tile ${j<run.p?'ok':j===run.p?'now':''}">${show(k.ch)}</span>`).join('');
+  const last=ks.slice(0,run.p).reverse().find(k=>k.end);
+  $('#typed').textContent=last?fix(w).slice(0,last.end):'';
+  $('#meta').textContent=`${name} ${bn(run.n+1)}/${bn(items.length)} · কম্বো ${bn(run.combo)}`;
+  const done=run.stages.slice(0,run.s).reduce((a,s)=>a+s[1].length,0)+run.n,all=run.stages.reduce((a,s)=>a+s[1].length,0);
+  $('#prog').style.width=done/all*100+'%';
+  $('#hint').innerHTML=highlight(ks[run.p]);
+}
+function type(c,sh){
+  if(para){paraKey(c,sh);return}
+  if(game){shoot(c,sh);return}
+  if(!run||run.over)return;
+  const ks=keys(cur()),want=ks[run.p];
+  if(!run.t0)run.t0=Date.now();
+  if(c===want.c&&(c==='Space'||sh===want.sh)){
+    run.p++;run.hit++;run.combo++;run.maxCombo=Math.max(run.maxCombo,run.combo);beep(520+Math.min(run.combo,30)*12);
+    if(run.p===ks.length){run.p=0;run.n++;
+      if(run.n===run.stages[run.s][1].length){run.n=0;run.s++;if(run.s===run.stages.length){finish();return}}}
+    render();
+  }else{
+    run.miss++;run.combo=0;beep(150,.15);render();
+    const t=$('#target');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');
+  }
+}
+function finish(){
+  run.over=true;
+  const i=run.i,acc=Math.round(run.hit/(run.hit+run.miss)*100),mins=Math.max((Date.now()-run.t0)/60000,.05);
+  const wpm=Math.round(run.hit/5/mins),stars=acc>=95?3:acc>=85?2:acc>=70?1:0,xp=stars?run.hit+run.maxCombo+stars*20:10;
+  save.stars[i]=Math.max(save.stars[i]||0,stars);save.xp+=xp;save.wpm=Math.max(save.wpm,wpm);
+  const d=new Date().toDateString();if(!save.days.includes(d))save.days.push(d);persist();
+  [523,659,784].forEach((f,k)=>setTimeout(()=>beep(f,.15),k*120));
+  const more=stars&&i<LESSONS.length-1;
+  app.innerHTML=`<section class="panel" style="text-align:center"><h2>${stars?'লেসন সম্পন্ন!':'আরেকবার চেষ্টা করো'}</h2>
+  <div class="big">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <p>নির্ভুলতা ${bn(acc)}% · গতি ${bn(wpm)} WPM · সেরা কম্বো ${bn(run.maxCombo)} · +${bn(xp)} XP</p>
+  <p class="mute">${stars===3?'দারুণ! হাত একদম ঠিক জায়গায় আছে।':stars?'৯৫% নির্ভুল হলে ৩ তারা পাবে।':'পাশ করতে ৭০% নির্ভুলতা লাগবে। আগে ঠিক চাবি, পরে গতি।'}</p>
+  <div class="row" style="justify-content:center"><button id="again">আবার করো</button>${more?'<button class="go" id="nx">পরের লেসন (Enter)</button>':''}</div></section>`;
+  $('#again').onclick=()=>start(i);if(more)$('#nx').onclick=()=>start(i+1);
+}
+
+function rain(){
+  tab('rain');
+  let top=0;LESSONS.forEach((_,i)=>{if(save.stars[i])top=Math.max(top,Math.min(i+1,LESSONS.length-1))});
+  const pool=known(top);
+  app.innerHTML=`<section class="panel"><div class="row between"><h2>অক্ষর বৃষ্টি</h2><span id="meta"></span></div><div id="rain"></div><p class="hint" id="hint"></p></section>${keyboard()}`;
+  bindKeys();scrollTo(0,0);
+  game={drops:[],score:0,lives:3,next:0,pool,last:performance.now()};
+  game.raf=requestAnimationFrame(tick);
+}
+function tick(t){
+  const g=game;if(!g)return;
+  const dt=Math.min(t-g.last,50);g.last=t;g.next-=dt;
+  const box=$('#rain');
+  if(g.next<=0){const c=pick(g.pool),el=document.createElement('div');el.className='drop';el.textContent=show(c);el.style.left=(10+Math.random()*80)+'%';box.append(el);g.drops.push({ks:keys(c),p:0,el,y:-20});g.next=Math.max(900,2200-g.score*2)}
+  for(const d of [...g.drops]){d.y+=dt*(.035+g.score*.00008);d.el.style.top=d.y+'px';
+    if(d.y>260){d.el.remove();g.drops.splice(g.drops.indexOf(d),1);g.lives--;beep(150,.2)}}
+  $('#meta').textContent=`স্কোর ${bn(g.score)} · জীবন ${'♥'.repeat(Math.max(g.lives,0))}`;
+  $('#hint').innerHTML=g.drops[0]?highlight(g.drops[0].ks[g.drops[0].p]):'';
+  if(g.lives<=0){
+    save.best=Math.max(save.best,g.score);save.xp+=Math.round(g.score/5);persist();
+    box.innerHTML=`<div style="text-align:center;padding-top:80px"><div class="big">${bn(g.score)}</div><p>খেলা শেষ</p><button class="go" id="again">আবার খেলো</button></div>`;
+    $('#again').onclick=rain;game=null;return}
+  g.raf=requestAnimationFrame(tick);
+}
+function shoot(c,sh){
+  const k=game.drops.findIndex(d=>d.ks[d.p].c===c&&d.ks[d.p].sh===sh);
+  if(k<0){beep(150,.1);return}
+  beep(700);
+  if(++game.drops[k].p<game.drops[k].ks.length)return;
+  game.drops[k].el.remove();game.drops.splice(k,1);game.score+=10;
+}
+function stopGame(){if(game){cancelAnimationFrame(game.raf);game=null}}
+
+function setMods(){document.querySelector('[data-k="Shift"]')?.classList.toggle('new',mods.shift)}
+function bindKeys(){
+  mods={shift:false};
+  app.querySelectorAll('.k').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;
+    if(k==='Shift'){mods.shift=!mods.shift;return setMods()}
+    const sh=mods.shift?1:0;mods={shift:false};setMods();type(k,sh);
+  });
+}
+addEventListener('keydown',e=>{
+  if(!run&&!game)return;
+  if(e.key==='Escape')return home();
+  if(e.target.closest&&e.target.closest('nav'))return;
+  if(run&&run.over){if(e.key==='Enter'&&$('#nx')){e.preventDefault();$('#nx').click()}return}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.code!=='Space'&&!L[e.code])return;
+  e.preventDefault();
+  if(!e.repeat)type(e.code,e.code!=='Space'&&e.shiftKey?1:0);
+});
+// ---------- paragraph practice ----------
+const TEXTS=[
+['সহজ: সকাল','ভোর হলে পাখি ডাকে। মা রান্না করেন। বাবা বাজারে যান। আমি আর বোন বই নিয়ে বসি। জানালা দিয়ে নরম রোদ আসে।'],
+['সহজ: বৃষ্টির দিন','আজ সারাদিন বৃষ্টি হলো। টিনের চালে টুপটাপ শব্দ। পুকুরে পানি বাড়ল। দাদু গল্প বললেন আর আমরা মন দিয়ে শুনলাম।'],
+['মাঝারি: কুয়াকাটা','কুয়াকাটার সমুদ্রতীরে দাঁড়িয়ে সূর্যোদয় ও সূর্যাস্ত দুটোই দেখা যায়। ভোরে জেলেরা নৌকা নিয়ে সাগরে যায়। বিকেলে পর্যটকেরা বালুর উপর হাঁটে।'],
+['মাঝারি: অভ্যাস','প্রতিদিন অল্প সময় অনুশীলন করলে হাত ধীরে ধীরে চাবি চিনে ফেলে। শুরুতে গতির কথা ভাববে না। আগে নির্ভুল হও, তারপর দ্রুত হও।'],
+['কঠিন: প্রযুক্তি','বর্তমান বিশ্বে কম্পিউটার ও ইন্টারনেট আমাদের জীবনের গুরুত্বপূর্ণ অংশ। বিদ্যালয়, কর্মক্ষেত্র এবং ব্যবসায় দ্রুত বাংলা লিখতে পারা একটি মূল্যবান দক্ষতা।']];
+
+// Builds Unicode text from keys pressed in Bijoy order
+const CONS='[\\u0995-\\u09B9\\u09DC-\\u09DF]';
+const endsCons=t=>new RegExp(CONS+'$').test(t);
+const VOW={'া':'আ','ি':'ই','ী':'ঈ','ু':'উ','ূ':'ঊ','ৃ':'ঋ','ে':'এ','ৈ':'ঐ','ৗ':'ঔ'};
+const fresh=(t='')=>({t,pre:'',held:''});
+function feed(st,ch){
+  let {t,pre,held}=st;
+  const link=t.endsWith('্');
+  if(link&&VOW[ch]&&!pre){t=t.slice(0,-1)+held+VOW[ch];held=''}
+  else if('িেৈ'.includes(ch)){t+=pre;pre=ch;held=''}
+  else if(ch.length===1&&isCons(ch)){
+    if(link){t+=ch+held+pre;held=pre='';}
+    else{t+=ch+pre;pre=''}
+  }else if(ch==='্'||ch==='্র'||ch==='্য'){
+    const m=t.match(new RegExp('('+CONS+')([িেৈ])$'));
+    let k='';if(m){k=m[2];t=t.slice(0,-1)}
+    t+=pre+ch;pre='';
+    if(ch==='্')held=k;else{t+=k;held=''}
+  }else if(ch==='র্'){
+    t=t.replace(new RegExp('((?:'+CONS+'্)*'+CONS+'[া-ৌ]?)$'),'র্$1');
+  }else if(ch==='া'&&t.endsWith('ে')){t=t.slice(0,-1)+'ো'}
+  else if(ch==='ৗ'&&t.endsWith('ে')){t=t.slice(0,-1)+'ৌ'}
+  else{t+=pre+ch;pre='';held=''}
+  return {t,pre,held};
+}
+const compose=ks=>{const x=ks.reduce((a,k)=>feed(a,k.ch),fresh());return x.t+x.pre};
+const norm=t=>fix(t.replace(/[\u200C\u200D]/g,'').replace(/৷/g,'।'));
+
+let choice={text:0,custom:'',input:'auto',screen:true};
+function paragraph(){
+  tab('para');
+  const coarse=matchMedia('(pointer:coarse)').matches;
+  const text=norm(choice.custom||TEXTS[choice.text][1]).trim().replace(/\s+/g,' ');
+  app.innerHTML=`<section class="panel"><div class="row">
+  <label>লেখা <select id="pick">${TEXTS.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('')}<option value="own">নিজের লেখা দাও</option></select></label>
+  <label>টাইপ হবে <select id="mode"><option value="auto">নিজে বুঝে নেবে</option><option value="site">সাইটের বিজয় দিয়ে</option><option value="soft">আমার বাংলা সফটওয়্যারে</option></select></label>
+  <button id="redo">আবার শুরু</button></div>
+  <div id="own" hidden class="panel"><textarea id="ownText" placeholder="এখানে বাংলা অনুচ্ছেদ পেস্ট করো"></textarea><button id="use">এই লেখায় অনুশীলন করো</button></div>
+  <div id="passage">${text.split(' ').map(w=>`<span></span>`).join(' ')}</div>
+  <textarea id="box" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="এখানে টাইপ করো" placeholder="এখানে টাইপ করা শুরু করো। ইংরেজি কিবোর্ড বা বাংলা সফটওয়্যার, দুটোই চলবে।"></textarea>
+  <p class="tally" id="live"></p><p class="mute" id="via"></p><p class="hint" id="hint"></p>
+  <p><button class="go" id="done">শেষ করো</button> <button class="link" id="scr"></button></p></section><div id="kbw">${keyboard()}</div>`;
+  const words=text.split(' '),spans=[...$('#passage').children];
+  words.forEach((w,i)=>spans[i].textContent=w);
+  para={words,spans,st:fresh(),hist:[],t0:0,over:false,result:''};
+  const box=$('#box');
+  bindKeys();
+  $('#pick').value=choice.custom?'own':choice.text;$('#mode').value=choice.input;
+  $('#pick').onchange=e=>{if(e.target.value==='own'){$('#own').hidden=false;$('#ownText').focus()}else{choice.text=+e.target.value;choice.custom='';paragraph()}};
+  $('#use').onclick=()=>{const v=$('#ownText').value.trim();if(v){choice.custom=v;paragraph()}};
+  $('#mode').onchange=e=>{choice.input=e.target.value;box.focus()};
+  $('#redo').onclick=paragraph;
+  $('#done').onclick=paraEnd;
+  const screen=()=>{const on=choice.screen;$('#kbw').hidden=!on;box.inputMode=coarse&&on?'none':'text';$('#scr').textContent=on?(coarse?'ফোনের বাংলা কিবোর্ড ব্যবহার করো':'স্ক্রিন কিবোর্ড লুকাও'):'স্ক্রিন কিবোর্ড দেখাও'};
+  $('#scr').onclick=()=>{choice.screen=!choice.screen;screen();box.blur();box.focus()};
+  screen();
+  box.onkeydown=e=>{
+    if(!para||para.over||choice.input==='soft'||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='Backspace'){if(para.hist.length&&box.value===para.st.t+para.st.pre){e.preventDefault();para.st=para.hist.pop();paint()}return}
+    // a Bangla character from an OS layout or typing software goes straight in
+    if(e.key.length!==1||(choice.input==='auto'&&e.key.charCodeAt(0)>127)){if(e.key.length===1)$('#via').textContent='বাংলা সফটওয়্যার পাওয়া গেছে, তার লেখাই নেওয়া হচ্ছে।';return}
+    if(e.code!=='Space'&&!L[e.code])return;
+    e.preventDefault();
+    paraKey(e.code,e.code!=='Space'&&e.shiftKey?1:0);
+  };
+  box.oninput=()=>{if(!para||para.over)return;if(/[\u0980-\u09FF]/.test(box.value))$('#via').textContent='তোমার কিবোর্ড বা সফটওয়্যারের লেখা নেওয়া হচ্ছে।';check()};
+  update();box.focus({preventScroll:true});
+}
+function paraKey(c,sh){
+  if(!para||para.over)return;
+  const box=$('#box'),p=para;
+  if(box.value!==p.st.t+p.st.pre){p.st=fresh(box.value);p.hist=[]}
+  const ch=c==='Space'?' ':L[c][sh];
+  p.hist.push(p.st);p.st=feed(p.st,ch);
+  $('#via').textContent='সাইট নিজেই বিজয় অনুযায়ী বাংলা লিখছে।';
+  paint();beep(520,.03);
+}
+function paint(){const box=$('#box');box.value=para.st.t+para.st.pre;box.scrollTop=box.scrollHeight;check()}
+const typedWords=()=>norm($('#box').value).replace(/^\s+/,'').split(/\s+/);
+function check(){
+  if(!para.t0&&$('#box').value)para.t0=Date.now();
+  update();
+  const t=typedWords(),n=para.words.length;
+  if(t.length>n||(t.length===n&&t[n-1]===para.words[n-1]))paraEnd();
+}
+function score(){
+  const t=typedWords(),done=t.length-1;let good=0,chars=0,total=0;
+  para.words.forEach((w,i)=>{
+    const finished=i<done||(i===done&&t[i]===w);if(!finished)return;
+    total++;if(t[i]===w){good++;chars+=w.length+1}
+  });
+  const sec=para.t0?(Date.now()-para.t0)/1000:0;
+  return {t,done,good,total,sec,wpm:sec>2?Math.round(chars/5/(sec/60)):0,acc:total?Math.round(good/total*100):100};
+}
+function update(){
+  if(!para||para.over)return;
+  const r=score(),cur=Math.min(r.done,para.words.length-1);
+  para.spans.forEach((e,i)=>e.className=i<r.done?(r.t[i]===para.words[i]?'good':'bad'):i===cur?'cur':'');
+  const pass=$('#passage'),el=para.spans[cur];pass.scrollTop=el.offsetTop-pass.clientHeight/3;
+  $('#live').innerHTML=`<span>সময় <b>${bn(Math.floor(r.sec))}</b> সেকেন্ড</span><span>গতি <b>${bn(r.wpm)}</b> WPM</span><span>সঠিক শব্দ <b>${bn(r.good)}/${bn(para.words.length)}</b></span><span>নির্ভুলতা <b>${bn(r.acc)}%</b></span>`;
+  // show the next Bijoy key when the current word is on track
+  const ks=keys(para.words[cur]),now=r.t[cur]||'';
+  let k=-1;for(let i=ks.length;i>=0;i--)if(compose(ks.slice(0,i))===now){k=i;break}
+  $('#hint').innerHTML=highlight(k<0?null:k<ks.length?ks[k]:{ch:' ',c:'Space',sh:0});
+  if(k<0)$('#hint').textContent='এই শব্দে ভুল আছে। Backspace দিয়ে ঠিক করো।';
+}
+function paraEnd(){
+  if(!para||para.over||!para.t0)return;
+  const r=score();para.over=true;
+  if(r.total){save.wpm=Math.max(save.wpm,r.wpm);save.xp+=r.good*3;const d=new Date().toDateString();if(!save.days.includes(d))save.days.push(d);persist()}
+  para.spans.forEach((e,i)=>e.className=i<r.total?(r.t[i]===para.words[i]?'good':'bad'):'');
+  $('#box').readOnly=true;highlight(null);
+  $('#hint').innerHTML=`<b>ফলাফল:</b> ${bn(r.wpm)} WPM, ${bn(r.total)}টি শব্দের মধ্যে ${bn(r.good)}টি সঠিক। আবার করতে “আবার শুরু” চাপো।`;
+}
+setInterval(()=>{if(para&&!para.over&&para.t0)update()},1000);
+
+$('#t-home').onclick=home;$('#t-para').onclick=paragraph;$('#t-rain').onclick=rain;
+const sl=()=>$('#snd').textContent='শব্দ: '+(save.sound?'চালু':'বন্ধ');
+$('#snd').onclick=()=>{save.sound=!save.sound;persist();sl()};
+sl();home();
+</script>

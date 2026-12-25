@@ -1,0 +1,333 @@
+// Screens, scoring, falling-letters game and paragraph practice
+const $=s=>document.querySelector(s),app=$('#app');
+let save={xp:0,stars:{},best:0,wpm:0,open:false,sound:true,lang:'bn',theme:'',days:[]};
+try{Object.assign(save,JSON.parse(localStorage.getItem('okkhor')||'{}'))}catch(e){}
+const persist=()=>{try{localStorage.setItem('okkhor',JSON.stringify(save))}catch(e){}};
+const isDark=()=>save.theme?save.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+const tx=(b,e)=>save.lang==='en'?e:b;
+const show=c=>/[\u0981-\u0983\u09BE-\u09CD\u09D7]/.test(c)?'◌'+c:c===' '?'␣':c;
+const pick=a=>a[Math.random()*a.length|0];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+let ac,clickBuf;
+function click(){
+  if(!save.sound)return;
+  try{
+    ac=ac||new AudioContext();ac.resume();
+    const play=()=>{const n=ac.createBufferSource();n.buffer=clickBuf;n.connect(ac.destination);n.start()};
+    if(clickBuf)return play();
+    ac.decodeAudioData(Uint8Array.from(atob(KEY_SOUND),c=>c.charCodeAt(0)).buffer,b=>{clickBuf=b;play()});
+  }catch(e){}
+}
+// one click for every key press on a practice screen, physical or on-screen
+addEventListener('keydown',e=>{if((run&&!run.over||game||para&&!para.over)&&!e.repeat)click()},true);
+addEventListener('pointerdown',e=>{if(e.target.closest('.k'))click()},true);
+
+let run=null,game=null,para=null,mods={shift:false};
+function tab(n){stopGame();run=null;para=null;app.dataset.page=n==='home'?'home':n==='para'?'para':'rain';['home','para','rain'].forEach(x=>$('#t-'+x).setAttribute('aria-current',x===n?'page':'false'))}
+
+function keyboard(newKeys=[]){
+  const fresh=new Set(newKeys.flatMap(c=>keys(c).map(k=>k.c)));
+  return '<div class="kb">'+ROWS.map(r=>'<div class="kr">'+r.map(c=>{
+    if(c==='Shift')return '<button class="k wide" data-k="Shift">Shift</button>';
+    if(c==='Space')return '<button class="k space" data-k="Space" aria-label="Space">'+T('স্পেস','Space')+'</button>';
+    const v=L[c];
+    return `<button class="k${fresh.has(c)?' new':''}" data-k="${c}"><span class="e">${NAME(c)}</span><span class="s">${show(v[1])}</span><span class="m">${show(v[0])}</span></button>`
+  }).join('')+'</div>').join('')+'</div>';
+}
+function highlight(k){
+  document.querySelectorAll('.k.hl').forEach(e=>e.classList.remove('hl'));
+  if(!k)return '';
+  const q=n=>document.querySelector(`[data-k="${n}"]`);
+  q(k.c)?.classList.add('hl');
+  if(k.sh)q('Shift')?.classList.add('hl');
+  if(k.c==='Space')return T('বুড়ো আঙুলে স্পেস চাপো','Press Space with your thumb');
+  const key=NAME(k.c),finger=Object.keys(FINGER).find(f=>FINGER[f].includes(key));
+  return `<b>${show(k.ch)}</b> = ${k.sh?'Shift + ':''}${key} · ${L2(finger)}`;
+}
+
+function home(){
+  tab('home');
+  const passed=i=>save.stars[i]>0, nextI=LESSONS.findIndex((_,i)=>!passed(i));
+  const count=LESSONS.filter((_,i)=>passed(i)).length;
+  const nx=nextI<0?0:nextI;
+  app.innerHTML=`<section class="hero"><div class="box"><div>
+    <h1>${T('আঙুলে আসুক<br>বাংলা।','Bangla at your<br>fingertips.')}</h1>
+    <p>${T('বিজয় কিবোর্ডে টাইপিং শেখো ছোট ছোট লেসনে। কোনো বাংলা সফটওয়্যার ইনস্টল করতে হবে না।','Learn Bijoy keyboard typing in short lessons. No Bangla software to install.')}</p>
+    <div class="row"><button class="go" id="go">${count?T('লেসন '+bn(nx+1)+' চালিয়ে যাও','Continue lesson '+(nx+1)):T('শুরু করো, একদম ফ্রি','Start, completely free')}</button><button id="go2">${T('অনুচ্ছেদ লেখো','Type a paragraph')}</button></div></div>
+    <div class="stage" aria-hidden="true"><div class="mock"><b>${T('অনুশীলন','Practice')}</b><div class="word">বাংলা</div><div class="bar"><i style="width:62%"></i></div>
+      <div class="keys">${['প','ট','চ','জ','হ','গ','ব','ক','ত','দ','ন','ম'].map(c=>`<span class="${c==='ব'?'on':''}">${c}</span>`).join('')}</div></div>
+      <span class="chip c0" style="left:0;top:0">অ</span><span class="chip c2" style="right:0;top:6px;animation-delay:-2s">ক</span><span class="chip c3" style="right:4px;bottom:0;animation-delay:-4s">ম</span></div>
+  </div></section>
+  <div class="box" style="padding-bottom:56px">
+  <p class="tally"><span>${T('শেষ করেছ','Finished')} <b>${num(count)}/${num(LESSONS.length)}</b> ${T('লেসন','lessons')}</span><span>${T('পয়েন্ট','Points')} <b>${num(save.xp)}</b></span><span>${T('সেরা গতি','Best speed')} <b>${num(save.wpm)}</b> WPM</span><span>${T('অনুশীলনের দিন','Practice days')} <b>${num(save.days.length)}</b></span></p>
+  <div class="bar"><i style="width:${count/LESSONS.length*100}%"></i></div>
+  ${LESSONS.map((l,i)=>{
+    const lock=!(save.open||i===0||passed(i)||passed(i-1)),u=Object.keys(UNITS).filter(k=>+k<=i).length-1;
+    const art=l.keys.length>4?show(l.keys[0])+' … '+show(l.keys.at(-1)):l.keys.map(show).join(' ')||T('বাক্য','Sentences');
+    return (UNITS[i]?`${i?'</div></section>':''}<section class="unit"><h2>${L2(UNITS[i])}</h2><div class="list">`:'')+
+    `<button class="lesson ${i===nextI?'next':''}" data-l="${i}" ${lock?'disabled':''}><span class="art c${u}">${art}</span><span class="txt"><b>${L2(l.name)}</b><small><span>${T('লেসন','Lesson')} ${num(i+1)}</span><span>${lock?T('বন্ধ','Locked'):'★'.repeat(save.stars[i]||0)+'☆'.repeat(3-(save.stars[i]||0))}</span></small></span></button>`
+  }).join('')}</div></section>
+  <p class="row panel"><button class="link" id="open">${save.open?T('লেসন আবার বন্ধ রাখো','Lock lessons again'):T('সব লেসন খুলে দেখো','Unlock all lessons')}</button><button class="link" id="reset">${T('অগ্রগতি মুছে ফেলো','Erase progress')}</button></p></div>`;
+  $('#go').onclick=()=>start(nx);$('#go2').onclick=()=>paragraph();
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l));
+  $('#open').onclick=()=>{save.open=!save.open;persist();home()};
+  $('#reset').onclick=e=>{if(e.currentTarget.dataset.sure){save={xp:0,stars:{},best:0,wpm:0,open:false,sound:save.sound,lang:save.lang,theme:save.theme,hist:[],days:[]};persist();home()}else{e.currentTarget.dataset.sure=1;e.currentTarget.innerHTML=T('নিশ্চিত? আবার চাপো','Sure? Press again')}};
+}
+
+const known=i=>LESSONS.slice(0,i+1).flatMap(l=>l.keys);
+function start(i){
+  const l=LESSONS[i],ks=known(i);
+  const cons=ks.filter(c=>/[\u0995-\u09B9\u09DC-\u09DF]/.test(c));
+  const isSign=c=>/^[\u09BE-\u09CC]$/.test(c);
+  const dress=c=>isSign(c)||/^[ংঃঁ]$/.test(c)?pick(cons)+c:c==='্'?pick(['ক্ত','স্ত','ন্দ','ল্প']):c==='্র'||c==='্য'?pick(cons.filter(x=>'কগপবদ'.includes(x)))+c:c==='র্'?c+pick(cons.filter(x=>'কতবমণ'.includes(x))):c;
+  // letter drill: each new key alone (vowel signs ride on a known consonant)
+  let drill=shuffle(l.keys.flatMap(c=>[c,c,c]).map(dress)).slice(0,18);
+  const stages=[];
+  if(l.keys.length){stages.push(['চেনো',l.keys.map(dress)],['অনুশীলন',drill])}
+  stages.push(['শব্দ',l.keys.length?shuffle(l.words):l.words]);
+  tab('home');app.dataset.page='para';
+  run={i,stages,s:0,n:0,p:0,hit:0,miss:0,combo:0,maxCombo:0,t0:0,spaces:0};
+  app.innerHTML=`<section class="panel"><div class="row between"><h2>${T('লেসন','Lesson')} ${num(i+1)}: ${L2(l.name)}</h2><span id="meta" class="mute"></span></div>
+  <div class="bar" style="margin:8px 0"><i id="prog"></i></div>
+  <p class="mute" style="text-align:center">${T('বিজয় নিয়ম: ি ে ৈ চাপবে বর্ণের <b>আগে</b> · ো = ে + বর্ণ + া · স্বরবর্ণ = ্ (G) + কার · রেফ বর্ণের <b>পরে</b>','Bijoy rules: press ি ে ৈ <b>before</b> the letter · ো = ে + letter + া · vowel = ্ (G) + sign · reph <b>after</b> the letter')}</p><div class="target" id="target"></div><div class="tiles" id="tiles"></div><div class="typed" id="typed"></div><p class="hint" id="hint"></p></section>${keyboard(l.keys)}`;
+  bindKeys();render();scrollTo(0,0);
+}
+const cur=()=>run.stages[run.s][1][run.n];
+function render(){
+  const [name,items]=run.stages[run.s],w=cur(),ks=keys(w);
+  $('#target').textContent=[...w].length===1?show(w):w;
+  $('#tiles').innerHTML=ks.map((k,j)=>`<span class="tile ${j<run.p?'ok':j===run.p?'now':''}">${show(k.ch)}</span>`).join('');
+  const last=ks.slice(0,run.p).reverse().find(k=>k.end);
+  $('#typed').textContent=last?fix(w).slice(0,last.end):'';
+  $('#meta').innerHTML=`${L2(name)} ${num(run.n+1)}/${num(items.length)} · ${T('কম্বো','Combo')} ${num(run.combo)}`;
+  const done=run.stages.slice(0,run.s).reduce((a,s)=>a+s[1].length,0)+run.n,all=run.stages.reduce((a,s)=>a+s[1].length,0);
+  $('#prog').style.width=done/all*100+'%';
+  $('#hint').innerHTML=highlight(ks[run.p]);
+}
+function type(c,sh){
+  if(para){paraKey(c,sh);return}
+  if(game){shoot(c,sh);return}
+  if(!run||run.over)return;
+  const ks=keys(cur()),want=ks[run.p];
+  if(!run.t0)run.t0=Date.now();
+  if(c===want.c&&(c==='Space'||sh===want.sh)){
+    run.p++;run.hit++;run.combo++;run.maxCombo=Math.max(run.maxCombo,run.combo);
+    if(run.p===ks.length){run.p=0;run.n++;
+      if(run.n===run.stages[run.s][1].length){run.n=0;run.s++;if(run.s===run.stages.length){finish();return}}}
+    render();
+  }else{
+    run.miss++;run.combo=0;render();
+    const t=$('#target');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');
+  }
+}
+function finish(){
+  run.over=true;
+  const i=run.i,acc=Math.round(run.hit/(run.hit+run.miss)*100),mins=Math.max((Date.now()-run.t0)/60000,.05);
+  const wpm=Math.round(run.hit/5/mins),stars=acc>=95?3:acc>=85?2:acc>=70?1:0,xp=stars?run.hit+run.maxCombo+stars*20:10;
+  save.stars[i]=Math.max(save.stars[i]||0,stars);save.xp+=xp;save.wpm=Math.max(save.wpm,wpm);
+  const d=new Date().toDateString();if(!save.days.includes(d))save.days.push(d);persist();
+  const more=stars&&i<LESSONS.length-1;
+  app.innerHTML=`<section class="panel" style="text-align:center"><h2>${stars?T('লেসন সম্পন্ন!','Lesson complete!'):T('আরেকবার চেষ্টা করো','Try once more')}</h2>
+  <div class="big">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+  <p>${T('নির্ভুলতা','Accuracy')} ${num(acc)}% · ${T('গতি','Speed')} ${num(wpm)} WPM · ${T('সেরা কম্বো','Best combo')} ${num(run.maxCombo)} · +${num(xp)} XP</p>
+  <p class="mute">${stars===3?T('দারুণ! হাত একদম ঠিক জায়গায় আছে।','Great! Your hands are in the right place.'):stars?T('৯৫% নির্ভুল হলে ৩ তারা পাবে।','Reach 95% accuracy for 3 stars.'):T('পাশ করতে ৭০% নির্ভুলতা লাগবে। আগে ঠিক চাবি, পরে গতি।','You need 70% accuracy to pass. Right keys first, speed later.')}</p>
+  <div class="row" style="justify-content:center"><button id="again">${T('আবার করো','Do it again')}</button>${more?'<button class="go" id="nx">'+T('পরের লেসন','Next lesson')+' (Enter)</button>':''}</div></section>`;
+  $('#again').onclick=()=>start(i);if(more)$('#nx').onclick=()=>start(i+1);
+}
+
+function rain(){
+  tab('rain');
+  let top=0;LESSONS.forEach((_,i)=>{if(save.stars[i])top=Math.max(top,Math.min(i+1,LESSONS.length-1))});
+  const pool=known(top);
+  app.innerHTML=`<section class="panel"><div class="row between"><h2>${T('অক্ষর বৃষ্টি','Letter rain')}</h2><span id="meta"></span></div><div id="rain"></div><p class="hint" id="hint"></p></section>${keyboard()}`;
+  bindKeys();scrollTo(0,0);
+  game={drops:[],score:0,lives:3,next:0,pool,last:performance.now()};
+  game.raf=requestAnimationFrame(tick);
+}
+function tick(t){
+  const g=game;if(!g)return;
+  const dt=Math.min(t-g.last,50);g.last=t;g.next-=dt;
+  const box=$('#rain');
+  if(g.next<=0){const c=pick(g.pool),el=document.createElement('div');el.className='drop';el.textContent=show(c);el.style.left=(10+Math.random()*80)+'%';box.append(el);g.drops.push({ks:keys(c),p:0,el,y:-20});g.next=Math.max(900,2200-g.score*2)}
+  for(const d of [...g.drops]){d.y+=dt*(.035+g.score*.00008);d.el.style.top=d.y+'px';
+    if(d.y>260){d.el.remove();g.drops.splice(g.drops.indexOf(d),1);g.lives--;}}
+  const m=`${tx('স্কোর','Score')} ${tx(bn(g.score),g.score)} · ${tx('জীবন','Lives')} ${'♥'.repeat(Math.max(g.lives,0))}`;if($('#meta').textContent!==m)$('#meta').textContent=m;
+  $('#hint').innerHTML=g.drops[0]?highlight(g.drops[0].ks[g.drops[0].p]):'';
+  if(g.lives<=0){
+    save.best=Math.max(save.best,g.score);save.xp+=Math.round(g.score/5);persist();
+    box.innerHTML=`<div style="text-align:center;padding-top:80px"><div class="big">${num(g.score)}</div><p>${T('খেলা শেষ','Game over')}</p><button class="go" id="again">${T('আবার খেলো','Play again')}</button></div>`;
+    $('#again').onclick=rain;game=null;return}
+  g.raf=requestAnimationFrame(tick);
+}
+function shoot(c,sh){
+  const k=game.drops.findIndex(d=>d.ks[d.p].c===c&&d.ks[d.p].sh===sh);
+  if(k<0){return}
+  
+  if(++game.drops[k].p<game.drops[k].ks.length)return;
+  game.drops[k].el.remove();game.drops.splice(k,1);game.score+=10;
+}
+function stopGame(){if(game){cancelAnimationFrame(game.raf);game=null}}
+
+function setMods(){document.querySelector('[data-k="Shift"]')?.classList.toggle('new',mods.shift)}
+function bindKeys(){
+  mods={shift:false};
+  app.querySelectorAll('.k').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;
+    if(k==='Shift'){mods.shift=!mods.shift;return setMods()}
+    const sh=mods.shift?1:0;mods={shift:false};setMods();type(k,sh);
+  });
+}
+addEventListener('keydown',e=>{
+  if(!run&&!game)return;
+  if(e.key==='Escape')return home();
+  if(e.target.closest&&e.target.closest('nav,.notice'))return;
+  if(run&&run.over){if(e.key==='Enter'&&$('#nx')){e.preventDefault();$('#nx').click()}return}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.code!=='Space'&&!L[e.code])return;
+  e.preventDefault();
+  if(!e.repeat)type(e.code,e.code!=='Space'&&e.shiftKey?1:0);
+});
+// ---------- paragraph practice ----------
+let choice={text:'random',custom:'',input:'auto',screen:true,size:'low',secs:60,current:''};
+// true while what is typed can still become the word
+function onTrack(word,now){
+  if(word.startsWith(now))return true;
+  const ks=keys(word);return ks.some((_,i)=>compose(ks.slice(0,i+1))===now);
+}
+function paragraph(keep){
+  tab('para');
+  const coarse=matchMedia('(pointer:coarse)').matches;
+  if(keep!==true||!choice.current)choice.current=choice.text==='own'?choice.custom:choice.text==='random'?makeParagraph(choice.size):TEXTS[choice.text][1];
+  const words=norm(choice.current).trim().split(/\s+/);
+  const opt=(v,b,e)=>`<option value="${v}" data-bn="${b}" data-en="${e}"></option>`;
+  app.innerHTML=`<section class="panel"><div class="row">
+  <label>${T('লেখা','Text')} <select id="pick">${opt('random','এলোমেলো','Random')}${TEXTS.map((x,i)=>opt(i,x[0],EN[x[0]]||x[0])).join('')}${opt('own','নিজের লেখা','Your own')}</select></label>
+  <label>${T('দৈর্ঘ্য','Length')} <select id="size">${opt('low','ছোট (১৫০ অক্ষর)','Low (150 characters)')}${opt('medium','মাঝারি (৩৫০)','Medium (350)')}${opt('high','বড় (৭০০)','High (700)')}</select></label>
+  <label>${T('সময় (সেকেন্ড, ০ = সীমাহীন)','Timer (seconds, 0 = no limit)')} <input id="secs" type="number" min="0" max="3600" step="10"></label>
+  <label>${T('টাইপ হবে','Typing with')} <select id="mode">${opt('auto','নিজে বুঝে নেবে','Detect automatically')}${opt('site','সাইটের বিজয় দিয়ে','Site’s Bijoy')}${opt('soft','আমার বাংলা সফটওয়্যারে','My Bangla software')}</select></label></div>
+  <p class="row"><button id="fresh" class="go">${T('নতুন অনুচ্ছেদ','New paragraph')}</button><button id="redo">${T('আবার শুরু','Restart')}</button></p>
+  <div id="own" hidden><textarea id="ownText" data-bn="এখানে বাংলা অনুচ্ছেদ পেস্ট করো" data-en="Paste a Bangla paragraph here"></textarea><button id="use">${T('এই লেখায় অনুশীলন করো','Practise this text')}</button></div>
+  <div id="passage"></div>
+  <textarea id="box" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Type here" data-bn="এখানে টাইপ করা শুরু করো। প্রথম অক্ষরেই সময় শুরু হবে।" data-en="Start typing. The timer starts with your first key."></textarea>
+  <p class="tally" id="live"></p><p class="mute" id="via"></p><p class="hint" id="hint"></p>
+  <p><button class="go" id="done">${T('শেষ করো','Finish')}</button> <button class="link" id="scr"></button></p><div id="result"></div></section><div id="kbw">${keyboard()}</div>`;
+  const pass=$('#passage');
+  const spans=words.map(w=>{const e=document.createElement('span');e.textContent=w;pass.append(e,' ');return e});
+  para={words,spans,st:fresh(),hist:[],t0:0,over:false,last:'',keys:0,wrong:0,skipped:0,fixes:0,checked:0,bad:new Map(),samples:[]};
+  const box=$('#box');
+  bindKeys();
+  $('#pick').value=choice.text;$('#size').value=choice.size;$('#mode').value=choice.input;$('#secs').value=choice.secs;relabel();
+  $('#size').disabled=choice.text!=='random';
+  $('#pick').onchange=e=>{const v=e.target.value;if(v==='own'){$('#own').hidden=false;$('#ownText').focus()}else{choice.text=v==='random'?v:+v;paragraph()}};
+  $('#use').onclick=()=>{const v=$('#ownText').value.trim();if(v){choice.custom=v;choice.text='own';paragraph()}};
+  $('#size').onchange=e=>{choice.size=e.target.value;choice.secs=LENGTHS[choice.size][1];paragraph()};
+  $('#secs').onchange=e=>{choice.secs=Math.min(3600,Math.max(0,Math.round(+e.target.value||0)));paragraph(true)};
+  $('#mode').onchange=e=>{choice.input=e.target.value;box.focus()};
+  $('#fresh').onclick=()=>paragraph();$('#redo').onclick=()=>paragraph(true);$('#done').onclick=paraEnd;
+  const screen=()=>{const on=choice.screen;$('#kbw').hidden=!on;box.inputMode=coarse&&on?'none':'text';$('#scr').innerHTML=on?T('স্ক্রিন কিবোর্ড লুকাও','Hide screen keyboard'):T('স্ক্রিন কিবোর্ড দেখাও','Show screen keyboard')};
+  $('#scr').onclick=()=>{choice.screen=!choice.screen;screen();box.focus()};
+  screen();
+  box.onpaste=e=>e.preventDefault();
+  box.onkeydown=e=>{
+    if(!para||para.over||choice.input==='soft'||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='Backspace'){if(para.hist.length&&box.value===para.st.t+para.st.pre){e.preventDefault();para.st=para.hist.pop();paint()}return}
+    if(e.key.length!==1||(choice.input==='auto'&&e.key.charCodeAt(0)>127))return;
+    if(e.code!=='Space'&&!L[e.code])return;
+    e.preventDefault();
+    paraKey(e.code,e.code!=='Space'&&e.shiftKey?1:0);
+  };
+  box.oninput=check;
+  update();box.focus({preventScroll:true});
+}
+function paraKey(c,sh){
+  if(!para||para.over)return;
+  const box=$('#box'),p=para;
+  if(box.value!==p.st.t+p.st.pre){p.st=fresh(box.value);p.hist=[]}
+  p.hist.push(p.st);p.st=feed(p.st,c==='Space'?' ':L[c][sh]);
+  paint();
+}
+function paint(){const box=$('#box');box.value=para.st.t+para.st.pre;box.scrollTop=box.scrollHeight;check()}
+const typedWords=()=>norm($('#box').value).replace(/^\s+/,'').split(/\s+/);
+// every wrong key counts, even if fixed later; so does leaving a word unfinished
+function check(){
+  const p=para;if(!p||p.over)return;
+  const value=norm($('#box').value),t=typedWords(),n=p.words.length,done=t.length-1;
+  if(!p.t0&&value)p.t0=Date.now();
+  if(value.length<p.last.length)p.fixes++;
+  else if(value!==p.last){
+    p.keys++;
+    const i=Math.min(done,n-1),now=t[done];
+    if(now&&done<n&&!onTrack(p.words[i],now)){p.wrong++;p.bad.set(i,now)}
+  }
+  for(;p.checked<Math.min(done,n);p.checked++){
+    const i=p.checked,w=p.words[i];
+    if(t[i]!==w){if(w.startsWith(t[i])){p.skipped++;p.keys++}p.bad.set(i,t[i])}
+  }
+  p.last=value;
+  update();
+  if(t.length>n||(t.length===n&&t[n-1]===p.words[n-1]))paraEnd();
+}
+function score(){
+  const p=para,t=typedWords(),done=t.length-1;let good=0,chars=0;
+  p.words.forEach((w,i)=>{if((i<done||i===done)&&t[i]===w){good++;chars+=w.length+1}});
+  let sec=p.t0?(Date.now()-p.t0)/1000:0;if(choice.secs)sec=Math.min(sec,choice.secs);
+  const mistakes=p.wrong+p.skipped;
+  return {t,done,good,sec,mistakes,wpm:sec>2?Math.round(chars/5/(sec/60)):0,acc:p.keys?Math.max(0,Math.round((p.keys-mistakes)/p.keys*100)):100};
+}
+function update(){
+  if(!para||para.over)return;
+  const r=score(),cur=Math.min(r.done,para.words.length-1),now=r.t[cur]||'',word=para.words[cur],ok=onTrack(word,now);
+  para.spans.forEach((e,i)=>e.className=i<r.done?(r.t[i]===para.words[i]?'good':'bad'):i===cur?(ok?'cur':'cur bad'):'');
+  const pass=$('#passage');pass.scrollTop=para.spans[cur].offsetTop-pass.clientHeight/3;
+  const time=choice.secs?Math.ceil(choice.secs-r.sec):Math.floor(r.sec);
+  $('#live').innerHTML=`<span>${choice.secs?T('বাকি সময়','Time left'):T('সময়','Time')} <b>${num(time)}</b></span><span>WPM <b>${num(r.wpm)}</b></span><span>${T('নির্ভুলতা','Accuracy')} <b>${num(r.acc)}%</b></span><span>${T('ভুল','Mistakes')} <b>${num(r.mistakes)}</b></span>`;
+  const ks=keys(word);let k=-1;for(let i=ks.length;i>=0;i--)if(compose(ks.slice(0,i))===now){k=i;break}
+  $('#hint').innerHTML=!ok?T('ভুল হয়েছে। Backspace দিয়ে ঠিক করো।','Wrong. Fix it with Backspace.'):highlight(k<0?null:k<ks.length?ks[k]:{ch:' ',c:'Space',sh:0});
+  if(!ok)highlight(null);
+}
+function chart(title,vals,max){
+  if(!vals.length)return '';
+  const top=max||Math.max(10,...vals),x=i=>vals.length<2?160:34+i*276/(vals.length-1),y=v=>110-v/top*95;
+  return `<figure class="chart"><figcaption>${title}</figcaption><svg viewBox="0 0 320 120"><path d="M34 15V110H314" fill="none" stroke="var(--line)"/><text x="2" y="19">${top}</text><text x="20" y="113">0</text><polyline points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>${vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="var(--blue)"><title>${v}</title></circle>`).join('')}</svg></figure>`;
+}
+const sample=r=>para.samples.push([r.wpm,r.acc,r.mistakes]);
+function paraEnd(){
+  const p=para;if(!p||p.over||!p.t0)return;
+  const r=score();sample(r);p.over=true;
+  save.hist=[...(save.hist||[]),{w:r.wpm,a:r.acc,m:r.mistakes}].slice(-20);
+  save.wpm=Math.max(save.wpm,r.wpm);save.xp+=r.good*3;const d=new Date().toDateString();if(!save.days.includes(d))save.days.push(d);persist();
+  $('#box').readOnly=true;highlight(null);$('#hint').textContent='';
+  const col=i=>p.samples.map(s=>s[i]),h=save.hist;
+  const res=$('#result');
+  res.innerHTML=`<h2>${T('ফলাফল','Result')}</h2><p class="tally"><span>WPM <b>${num(r.wpm)}</b></span><span>${T('নির্ভুলতা','Accuracy')} <b>${num(r.acc)}%</b></span><span>${T('সঠিক শব্দ','Correct words')} <b>${num(r.good)}/${num(p.words.length)}</b></span><span>${T('ভুল চাবি','Wrong keys')} <b>${num(p.wrong)}</b></span><span>${T('অসম্পূর্ণ শব্দ','Unfinished words')} <b>${num(p.skipped)}</b></span><span>${T('সংশোধন','Corrections')} <b>${num(p.fixes)}</b></span><span>${T('সেরা','Best')} WPM <b>${num(Math.max(...h.map(x=>x.w)))}</b></span></p>
+  <div class="charts">${chart(T('সময়ের সাথে WPM','WPM over time'),col(0))}${chart(T('সময়ের সাথে নির্ভুলতা %','Accuracy % over time'),col(1),100)}${chart(T('সময়ের সাথে ভুল','Mistakes over time'),col(2))}${chart(T('তোমার শেষ ২০ বারের WPM','Your WPM, last 20 tries'),h.map(x=>x.w))}</div>
+  <h3>${T('ভুল হওয়া শব্দ','Words you got wrong')}</h3><ul id="wrongs"></ul>`;
+  // typed text goes in as text, never as HTML
+  for(const [i,typed] of p.bad){const li=document.createElement('li');li.textContent=`${p.words[i]} ← ${typed}`;$('#wrongs').append(li)}
+  if(!p.bad.size)$('#wrongs').innerHTML=`<li>${T('কোনো ভুল নেই','None')}</li>`;
+  res.scrollIntoView();
+}
+setInterval(()=>{if(!para||para.over||!para.t0)return;const r=score();sample(r);update();if(choice.secs&&r.sec>=choice.secs)paraEnd()},1000);
+
+$('#n-para').onclick=()=>paragraph();$('#cta').onclick=()=>start(Math.max(0,LESSONS.findIndex((_,i)=>!save.stars[i])));$('#t-home').onclick=home;$('#t-para').onclick=()=>paragraph();$('#t-rain').onclick=rain;
+// header switches: sound, theme, language
+function relabel(){
+  document.querySelectorAll('[data-bn]').forEach(e=>{const v=e.dataset[save.lang];e.tagName==='OPTION'?e.textContent=v:e.placeholder=v});
+}
+function settings(){
+  const root=document.documentElement,dark=isDark();
+  root.lang=save.lang;
+  if(save.theme)root.dataset.theme=save.theme;
+  document.title=tx('অক্ষরযাত্রা: বাংলা টাইপিং','Okkhor Jatra: Bangla typing');
+  $('#snd').innerHTML=save.sound?'🔊 '+T('শব্দ চালু','Sound on'):'🔇 '+T('শব্দ বন্ধ','Sound off');
+  $('#snd').setAttribute('aria-pressed',save.sound);
+  $('#theme').innerHTML=dark?'☀️ '+T('লাইট','Light'):'🌙 '+T('ডার্ক','Dark');
+  ['bn','en'].forEach(l=>$('#l-'+l).setAttribute('aria-pressed',save.lang===l));
+  relabel();
+}
+$('#snd').onclick=()=>{save.sound=!save.sound;persist();settings()};
+$('#theme').onclick=()=>{save.theme=isDark()?'light':'dark';persist();settings()};
+['bn','en'].forEach(l=>$('#l-'+l).onclick=()=>{save.lang=l;persist();settings()});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',settings);
+home();settings();
