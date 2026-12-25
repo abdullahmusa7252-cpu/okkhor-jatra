@@ -2,6 +2,8 @@
 
 A gamified Bangla typing tutor for the **Bijoy** keyboard layout. It runs in the browser with plain HTML, CSS and JavaScript.
 
+Live demo: [okkhorjatra.vercel.app](https://okkhorjatra.vercel.app/)
+
 ![Home screen](docs/screenshots/3-bright-home.png)
 
 ## Features
